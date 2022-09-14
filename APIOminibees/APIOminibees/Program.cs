@@ -1,5 +1,7 @@
+using APIOminibees.Repository;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Serilog;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,13 +14,22 @@ namespace APIOminibees
         public static void Main(string[] args)
         {
             CreateHostBuilder(args).Build().Run();
+
+            Log.Logger = new LoggerConfiguration()
+                .CreateLogger();
         }
 
         public static IHostBuilder CreateHostBuilder(string[] args) =>
             Host.CreateDefaultBuilder(args)
+                .UseSerilog((hostingContext, loggerConfiguration) =>
+                            loggerConfiguration.ReadFrom.Configuration(hostingContext.Configuration)
+                .WriteTo.File("C:/Logs_CM-API/log.txt",
+                //LogEventLevel.Error,
+                rollingInterval: RollingInterval.Day))
                 .ConfigureServices((hostContext, services) =>
                 {
                     services.AddHostedService<Worker>();
+                    services.AddSingleton<IProcIntOmniebeesRepository, ProcIntOmniebeesRepository>();
                 });
     }
 }
