@@ -1,3 +1,4 @@
+using APIOminibees.Context;
 using APIOminibees.Repository;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -25,11 +26,14 @@ namespace APIOminibees
                             loggerConfiguration.ReadFrom.Configuration(hostingContext.Configuration)
                 .WriteTo.File("C:/Logs_CM-API/log.txt",
                 //LogEventLevel.Error,
-                rollingInterval: RollingInterval.Day))
+                rollingInterval: RollingInterval.Day)
+                .WriteTo.Console())
                 .ConfigureServices((hostContext, services) =>
                 {
                     services.AddHostedService<Worker>();
+                    services.AddSingleton<DapperContext>();
                     services.AddSingleton<IProcIntOmniebeesRepository, ProcIntOmniebeesRepository>();
+                    services.AddSingleton<IIntPessoaRepository, IntPessoaRepository>();
                 });
     }
 }

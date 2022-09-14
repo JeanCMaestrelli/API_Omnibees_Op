@@ -1,0 +1,12 @@
+﻿using APIOminibees.DTO;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace APIOminibees.Repository
+{
+    public interface IIntPessoaRepository
+    {
+        public ResponseDtoWithData<PessoaDTO> GetAll();
+    }
+}
