@@ -1,3 +1,4 @@
+using APIOminibees.API;
 using APIOminibees.Context;
 using APIOminibees.Repository;
 using Microsoft.Extensions.DependencyInjection;
@@ -34,6 +35,7 @@ namespace APIOminibees
                     services.AddSingleton<DapperContext>();
                     services.AddSingleton<IProcIntOmniebeesRepository, ProcIntOmniebeesRepository>();
                     services.AddSingleton<IIntPessoaRepository, IntPessoaRepository>();
+                    services.AddSingleton<IAPISharpSpring, APISharpSpring>();
                 });
     }
 }
