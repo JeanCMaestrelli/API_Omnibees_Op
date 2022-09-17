@@ -6,15 +6,15 @@ namespace APIOminibees.DTO
 {
     public class LeadDTO
     {
-        public long id { get; set; }
-        public long accountID { get; set; }
-        public long ownerID { get; set; }
-        public long campaignID { get; set; }
-        public string leadStatus { get; set; }
-        public int leadScore { get; set; }
-        public int leadScoreWeighted { get; set; }
+        public string id { get; set; }
+        public long? accountID { get; set; }
+        public long? ownerID { get; set; }
+        public long? campaignID { get; set; }
+        //public string leadStatus { get; set; }
+        public int? leadScore { get; set; }
+        public int? leadScoreWeighted { get; set; }
         public string persona { get; set; }
-        public int active { get; set; }
+        public int? active { get; set; }
         public string firstName { get; set; }
         public string lastName { get; set; }
         public string emailAddress { get; set; }
@@ -24,7 +24,7 @@ namespace APIOminibees.DTO
         public string city { get; set; }
         public string country { get; set; }
         public string state { get; set; }
-        public string zipCode { get; set; }
+        //public string zipCode { get; set; }
 
     }
 }

@@ -27,6 +27,8 @@ namespace APIOminibees.API
             query["secretKey"] = "20B2BFF82C0AEF9F34A6CD15171E7DA2";
             builder.Query = query.ToString();
 
+            System.Net.ServicePointManager.Expect100Continue = false;
+
             client.BaseAddress = new Uri(builder.ToString());
             client.DefaultRequestHeaders.Accept.Clear();
             client.DefaultRequestHeaders.Accept.Add(
@@ -35,8 +37,6 @@ namespace APIOminibees.API
 
         public async Task GetLeads()
         {
-            System.Net.ServicePointManager.Expect100Continue = false;
-
             var body = "{\"method\": \"getLeads\",\"params\": {\"where\": { }},\"id\": 0}";
 
             var json = JsonConvert.SerializeObject(body).Replace("\\", "").Replace("\"{", "{").Replace("}\"", "}");
@@ -45,9 +45,79 @@ namespace APIOminibees.API
             var result = await client.PostAsync(client.BaseAddress, data);
             string resultContent = await result.Content.ReadAsStringAsync();
 
-            var leadAsJson = JsonConvert.DeserializeObject<ResponseApiDTO>(resultContent);
+            try
+            {
+                var leadAsJson = JsonConvert.DeserializeObject<ResponseApiDTO>(resultContent);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(String.Concat("Erro ao converter JSON API. Erro", ex.StackTrace, ex.Message));
+            }
             
             _logger.LogInformation(resultContent);
+        }
+
+        public async Task<ResponseApiDTO> CreateLead(LeadDTO lead)
+        {
+            _logger.LogInformation(String.Concat("Criar lead. Email:", lead.emailAddress));
+
+            lead.accountID = 0;
+            lead.ownerID = 0;
+            lead.campaignID = 0;
+            lead.leadScore = 0;
+            lead.active = 1;
+            var leadToAdd = JsonConvert.SerializeObject(lead);
+
+            var body = "{\"method\": \"createLeads\",\"params\": {\"objects\": [ "+ leadToAdd +"]},\"id\": 0}";
+
+            var json = JsonConvert.SerializeObject(body).Replace("\\", "").Replace("\"{", "{").Replace("}\"", "}");
+            var data = new StringContent(json, Encoding.UTF8, "application/json");
+
+            var result = await client.PostAsync(client.BaseAddress, data);
+            string resultContent = await result.Content.ReadAsStringAsync();
+
+            return new ResponseApiDTO();
+        }
+
+        public async Task<ResponseApiDTO> DeleteLead(LeadDTO lead)
+        {
+            _logger.LogInformation(String.Concat("Delete lead. Email:", lead.emailAddress));
+            //var leadToDeleteEmail = JsonConvert.SerializeObject(lead);
+            var teste = "\"id\":\"798693506050\"";
+
+            var body = "{\"method\": \"deleteLeads\",\"params\": {\"objects\": [{" + teste + "}]},\"id\": 0}";
+
+            var json = JsonConvert.SerializeObject(body).Replace("\\", "").Replace("\"{", "{").Replace("}\"", "}");
+            var data = new StringContent(json, Encoding.UTF8, "application/json");
+
+            var result = await client.PostAsync(client.BaseAddress, data);
+            string resultContent = await result.Content.ReadAsStringAsync();
+
+            return new ResponseApiDTO();
+        }
+
+        public async Task<ResponseApiDTO> UpdateLead(LeadDTO lead)
+        {
+            _logger.LogInformation(String.Concat("Update lead. Email:", lead.emailAddress));
+            //var leadToDeleteEmail = JsonConvert.SerializeObject(lead);
+            lead.accountID = 0;
+            lead.ownerID = 0;
+            lead.campaignID = 0;
+            lead.leadScore = 0;
+            lead.active = 1;
+            lead.id = "798695910402";
+            lead.firstName = "Atualizado";
+            var leadToUpdate = JsonConvert.SerializeObject(lead);
+
+            var body = "{\"method\": \"updateLeads\",\"params\": {\"objects\": [" + leadToUpdate + "]},\"id\": 0}";
+
+            var json = JsonConvert.SerializeObject(body).Replace("\\", "").Replace("\"{", "{").Replace("}\"", "}");
+            var data = new StringContent(json, Encoding.UTF8, "application/json");
+
+            var result = await client.PostAsync(client.BaseAddress, data);
+            string resultContent = await result.Content.ReadAsStringAsync();
+
+            return new ResponseApiDTO();
         }
     }
 }

@@ -21,6 +21,6 @@ namespace APIOminibees.DTO
 
     public class Lead
     {
-        //public List<LeadDTO> lead { get; set; }
+        public List<LeadDTO> lead { get; set; }
     }
 }

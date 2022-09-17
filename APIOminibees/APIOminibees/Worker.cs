@@ -1,4 +1,5 @@
 using APIOminibees.API;
+using APIOminibees.DTO;
 using APIOminibees.Repository;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -38,7 +39,16 @@ namespace APIOminibees
                 //var result = _intPessoaRepository.GetAll();
 
                 //Executa API Omnibees
-                await _aPISharpSpring.GetLeads();
+                //await _aPISharpSpring.GetLeads();
+
+                LeadDTO leadDTO = new LeadDTO();
+                leadDTO.emailAddress = "contato@example.invalid";
+                leadDTO.firstName = "Teste 3";
+                leadDTO.lastName = "Teste 33333";
+
+                //await _aPISharpSpring.CreateLead(leadDTO);
+                //await _aPISharpSpring.DeleteLead(leadDTO);
+                await _aPISharpSpring.UpdateLead(leadDTO);
 
                 //update na tabela q a task executou com sucesso
 
