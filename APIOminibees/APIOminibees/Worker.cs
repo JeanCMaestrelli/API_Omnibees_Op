@@ -28,35 +28,52 @@ namespace APIOminibees
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
-            while (!stoppingToken.IsCancellationRequested)
+            _logger.LogInformation("Worker iniciou: {time}", DateTimeOffset.Now);
+
+            //Executar Procedure de varredura INT_OMINIEBEES
+            //_procIntOmniebeesRepository.ExecProc();
+
+            //Pegar informações dos clientes que precisar ser inseridos/atualizados/deletados da API
+            var result = _intPessoaRepository.GetAll();
+
+            var leadsToAdd = result.Data.Where(x => x.ACAO.Equals("I"));
+            var leadsToDelete = result.Data.Where(x => x.ACAO.Equals("D"));
+            var leadsToUpdate = result.Data.Where(x => x.ACAO.Equals("U"));
+
+            _logger.LogInformation("Leads para adicionar: {count}", leadsToAdd.Count());
+            _logger.LogInformation("Leads para deletar: {count}", leadsToDelete.Count());
+            _logger.LogInformation("Leads para atualizar: {count}", leadsToUpdate.Count());
+
+            foreach (var leadToAdd in leadsToAdd)
             {
-                _logger.LogInformation("Worker iniciou: {time}", DateTimeOffset.Now);
-
-                //Executar Procedure de varredura INT_OMINIEBEES
-                //_procIntOmniebeesRepository.ExecProc();
-
-                //Pegar informações dos clientes que precisar ser inseridos/atualizados/deletados da API
-                //var result = _intPessoaRepository.GetAll();
-
-                //Executa API Omnibees
-                //await _aPISharpSpring.GetLeads();
-
-                LeadDTO leadDTO = new LeadDTO();
-                leadDTO.emailAddress = "contato@example.invalid";
-                leadDTO.firstName = "Teste 3";
-                leadDTO.lastName = "Teste 33333";
-
                 //await _aPISharpSpring.CreateLead(leadDTO);
-                //await _aPISharpSpring.DeleteLead(leadDTO);
-                await _aPISharpSpring.UpdateLead(leadDTO);
 
-                //update na tabela q a task executou com sucesso
-
-
-
-
-                //await Task.Delay(1000, stoppingToken);
+                //Se retorno ok atualiza na tabela que o lead foi processado
             }
+
+            foreach (var leadToDelete in leadsToDelete)
+            {
+                //await _aPISharpSpring.DeleteLead(leadDTO);
+
+                //Se retorno ok atualiza na tabela que o lead foi processado
+            }
+
+            foreach (var leadToUpdate in leadsToUpdate)
+            {
+                //await _aPISharpSpring.UpdateLead(leadDTO);
+
+                //Se retorno ok atualiza na tabela que o lead foi processado
+            }
+
+            //Executa API Omnibees
+            await _aPISharpSpring.GetLeads();
+
+            //update na tabela q a task executou com sucesso
+
+
+
+            _logger.LogInformation("Worker finalizou: {time}", DateTimeOffset.Now);
+            //await Task.Delay(1000, stoppingToken);
         }
     }
 }
