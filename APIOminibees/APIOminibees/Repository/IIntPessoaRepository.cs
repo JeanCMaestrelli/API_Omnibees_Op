@@ -8,5 +8,6 @@ namespace APIOminibees.Repository
     public interface IIntPessoaRepository
     {
         public ResponseDtoWithData<PessoaDTO> GetAll();
+        public ResponseDTO UpdateLead(int idPessoa);
     }
 }

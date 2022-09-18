@@ -1,6 +1,7 @@
 using APIOminibees.API;
 using APIOminibees.DTO;
 using APIOminibees.Repository;
+using AutoMapper;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using System;
@@ -17,13 +18,15 @@ namespace APIOminibees
         private readonly IProcIntOmniebeesRepository _procIntOmniebeesRepository;
         private readonly IIntPessoaRepository _intPessoaRepository;
         private readonly IAPISharpSpring _aPISharpSpring;
+        public readonly IMapper _mapper;
 
-        public Worker(ILogger<Worker> logger, IProcIntOmniebeesRepository procIntOmniebeesRepository, IIntPessoaRepository intPessoaRepository, IAPISharpSpring aPISharpSpring)
+        public Worker(ILogger<Worker> logger, IProcIntOmniebeesRepository procIntOmniebeesRepository, IIntPessoaRepository intPessoaRepository, IAPISharpSpring aPISharpSpring, IMapper mapper)
         {
             _logger = logger;
             _procIntOmniebeesRepository = procIntOmniebeesRepository;
             _intPessoaRepository = intPessoaRepository;
             _aPISharpSpring = aPISharpSpring;
+            _mapper = mapper;
         }
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -46,6 +49,9 @@ namespace APIOminibees
 
             foreach (var leadToAdd in leadsToAdd)
             {
+                LeadDTO lead = new LeadDTO();
+                var teste = _mapper.Map<PessoaDTO, LeadDTO>(leadToAdd);
+
                 //await _aPISharpSpring.CreateLead(leadDTO);
 
                 //Se retorno ok atualiza na tabela que o lead foi processado
