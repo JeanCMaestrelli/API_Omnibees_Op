@@ -24,7 +24,7 @@ namespace APIOminibees.Repository
             _logger.LogInformation("Pesquisando informações de pessoa");
 
             var query = @"SELECT * FROM INT_PESSOA t
-                        WHERE EMAIL IS NOT NULL";
+                        WHERE EMAIL IS NOT NULL AND PROCESSADO != 'S'";
             try
             {
                 using (var connection = _context.CreateConnection())
@@ -83,6 +83,38 @@ namespace APIOminibees.Repository
             catch (Exception ex)
             {
                 _logger.LogError(string.Concat("Erro update lead int_pessoa. Message:", ex.Message, ex.StackTrace));
+                return new ResponseDTO
+                {
+                    IsOk = false,
+                    Error = ex.Message
+                };
+            }
+        }
+
+        public ResponseDTO UpdateParam()
+        {
+            _logger.LogInformation("Update INT_PARAM {0}", DateTime.Now);
+
+            var query = @"insert into INT_PARAM(DATAEXECUCAO) values (SYSDATE)";
+            try
+            {
+                using (var connection = _context.CreateConnection())
+                {
+                    OracleCommand cmd = new OracleCommand(query, connection);
+                    connection.Open();
+                    cmd.CommandText = query;
+                    cmd.ExecuteNonQuery();
+                    connection.Close();
+
+                    return new ResponseDTO
+                    {
+                        IsOk = true
+                    };
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(string.Concat("Erro update lead INT_PARAM. Message:", ex.Message, ex.StackTrace));
                 return new ResponseDTO
                 {
                     IsOk = false,

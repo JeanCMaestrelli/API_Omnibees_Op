@@ -10,7 +10,8 @@ namespace APIOminibees.API
     {
         public Task GetLeads();
         public Task<ResponseApiDTO> CreateLead(LeadDTO lead);
-        public Task<ResponseApiDTO> DeleteLead(LeadDTO lead);
+        public Task<ResponseApiDTO> DeleteLead(string id);
         public Task<ResponseApiDTO> UpdateLead(LeadDTO lead);
+        public Task<ResponseApiDTO> GetLeadByEmail(string emailAddress);
     }
 }

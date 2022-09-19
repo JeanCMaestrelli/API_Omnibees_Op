@@ -66,6 +66,7 @@ namespace APIOminibees.API
             lead.campaignID = 0;
             lead.leadScore = 0;
             lead.active = 1;
+            //lead.id = 0;
             var leadToAdd = JsonConvert.SerializeObject(lead);
 
             var body = "{\"method\": \"createLeads\",\"params\": {\"objects\": [ "+ leadToAdd +"]},\"id\": 0}";
@@ -74,16 +75,34 @@ namespace APIOminibees.API
             var data = new StringContent(json, Encoding.UTF8, "application/json");
 
             var result = await client.PostAsync(client.BaseAddress, data);
-            string resultContent = await result.Content.ReadAsStringAsync();
+            
+            try
+            {
+                var responseApi = JsonConvert.DeserializeObject<ResponseApiDTO>(await result.Content.ReadAsStringAsync());
 
-            return new ResponseApiDTO();
+                if(responseApi.error.Count > 0)
+                {
+                    return new ResponseApiDTO()
+                    {
+                        error = responseApi.error,
+                    };
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(String.Concat("Erro ao converter JSON API. Erro", ex.StackTrace, ex.Message));
+            }
+
+            return new ResponseApiDTO()
+            {
+                error = null
+            };
         }
 
-        public async Task<ResponseApiDTO> DeleteLead(LeadDTO lead)
+        public async Task<ResponseApiDTO> DeleteLead(string id)
         {
-            _logger.LogInformation(String.Concat("Delete lead. Email:", lead.emailAddress));
-            //var leadToDeleteEmail = JsonConvert.SerializeObject(lead);
-            var teste = "\"id\":\"798693506050\"";
+            _logger.LogInformation(String.Concat("Delete lead. Id:", id));
+            var teste = "\"id\":\"" + id + "";
 
             var body = "{\"method\": \"deleteLeads\",\"params\": {\"objects\": [{" + teste + "}]},\"id\": 0}";
 
@@ -91,9 +110,22 @@ namespace APIOminibees.API
             var data = new StringContent(json, Encoding.UTF8, "application/json");
 
             var result = await client.PostAsync(client.BaseAddress, data);
-            string resultContent = await result.Content.ReadAsStringAsync();
 
-            return new ResponseApiDTO();
+            var responseApi = JsonConvert.DeserializeObject<ResponseApiDTO>(await result.Content.ReadAsStringAsync());
+            if (responseApi.error.Count > 0)
+            {
+                _logger.LogError(String.Concat("Delete lead erro. Id:", id));
+                return new ResponseApiDTO()
+                {
+                    error = responseApi.error,
+                };
+            }
+
+            _logger.LogInformation(String.Concat("Delete lead concluído. Id:", id));
+            return new ResponseApiDTO()
+            {
+                error = null
+            };
         }
 
         public async Task<ResponseApiDTO> UpdateLead(LeadDTO lead)
@@ -105,8 +137,7 @@ namespace APIOminibees.API
             lead.campaignID = 0;
             lead.leadScore = 0;
             lead.active = 1;
-            lead.id = "798695910402";
-            lead.firstName = "Atualizado";
+            //lead.id = "798695910402";
             var leadToUpdate = JsonConvert.SerializeObject(lead);
 
             var body = "{\"method\": \"updateLeads\",\"params\": {\"objects\": [" + leadToUpdate + "]},\"id\": 0}";
@@ -115,9 +146,44 @@ namespace APIOminibees.API
             var data = new StringContent(json, Encoding.UTF8, "application/json");
 
             var result = await client.PostAsync(client.BaseAddress, data);
+
+            var responseApi = JsonConvert.DeserializeObject<ResponseApiDTO>(await result.Content.ReadAsStringAsync());
+            if (responseApi.error.Count > 0)
+            {
+                _logger.LogError(String.Concat("Delete lead erro. Id:", lead.id));
+                return new ResponseApiDTO()
+                {
+                    error = responseApi.error,
+                };
+            }
+
+            _logger.LogInformation(String.Concat("Update lead concluído. Id:", lead.id));
+            return new ResponseApiDTO()
+            {
+                error = null
+            };
+        }
+
+        public async Task<ResponseApiDTO> GetLeadByEmail(string emailAddress)
+        {
+            var body = "{\"method\": \"getLeads\",\"params\": {\"where\": { \"emailAddress\": \"" + emailAddress + "\" }},\"id\": 0}";
+
+            var json = JsonConvert.SerializeObject(body).Replace("\\", "").Replace("\"{", "{").Replace("}\"", "}");
+            var data = new StringContent(json, Encoding.UTF8, "application/json");
+
+            var result = await client.PostAsync(client.BaseAddress, data);
             string resultContent = await result.Content.ReadAsStringAsync();
 
-            return new ResponseApiDTO();
+            try
+            {
+                var leadAsJson = JsonConvert.DeserializeObject<ResponseApiDTO>(resultContent);
+                return leadAsJson;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(String.Concat("Erro ao converter JSON API. Erro", ex.StackTrace, ex.Message));
+                return new ResponseApiDTO();
+            }
         }
     }
 }

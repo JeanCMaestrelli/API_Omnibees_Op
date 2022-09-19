@@ -9,5 +9,6 @@ namespace APIOminibees.Repository
     {
         public ResponseDtoWithData<PessoaDTO> GetAll();
         public ResponseDTO UpdateLead(int idPessoa);
+        public ResponseDTO UpdateParam();
     }
 }

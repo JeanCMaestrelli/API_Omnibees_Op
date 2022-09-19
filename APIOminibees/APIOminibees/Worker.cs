@@ -43,43 +43,68 @@ namespace APIOminibees
             var leadsToDelete = result.Data.Where(x => x.ACAO.Equals("D"));
             var leadsToUpdate = result.Data.Where(x => x.ACAO.Equals("U"));
 
-            _logger.LogInformation("Leads para adicionar: {count}", leadsToAdd.Count());
-            _logger.LogInformation("Leads para deletar: {count}", leadsToDelete.Count());
-            _logger.LogInformation("Leads para atualizar: {count}", leadsToUpdate.Count());
-
+            //Add leads API
+            _logger.LogInformation("Leads para adicionar: {count}", leadsToAdd.Count());            
             foreach (var leadToAdd in leadsToAdd)
             {
-                LeadDTO lead = new LeadDTO();
-                var teste = _mapper.Map<PessoaDTO, LeadDTO>(leadToAdd);
+                var lead = _mapper.Map<PessoaDTO, LeadDTO>(leadToAdd);
 
-                //await _aPISharpSpring.CreateLead(leadDTO);
+                var resultCreate = await _aPISharpSpring.CreateLead(lead);
 
-                //Se retorno ok atualiza na tabela que o lead foi processado
+                if(resultCreate.error == null)
+                {
+                    _intPessoaRepository.UpdateLead(leadToAdd.IDPESSOA);
+                }
             }
 
+            //Delete leads API
+            _logger.LogInformation("Leads para deletar: {count}", leadsToDelete.Count());
             foreach (var leadToDelete in leadsToDelete)
             {
-                //await _aPISharpSpring.DeleteLead(leadDTO);
+                var lead = await _aPISharpSpring.GetLeadByEmail(leadToDelete.EMAIL);
+                if (lead.result.lead.Count() > 1)
+                {
+                    _logger.LogError("Retorno do lead por email tem mais de um registro. ", leadToDelete.EMAIL);
+                }
+                else
+                {
+                    var resultDelete = await _aPISharpSpring.DeleteLead(lead.result.lead.FirstOrDefault().id);
 
-                //Se retorno ok atualiza na tabela que o lead foi processado
+                    if (resultDelete.error == null)
+                    {
+                        _intPessoaRepository.UpdateLead(leadToDelete.IDPESSOA);
+                    }
+                }
             }
 
+            //Update leads API
+            _logger.LogInformation("Leads para atualizar: {count}", leadsToUpdate.Count());
             foreach (var leadToUpdate in leadsToUpdate)
             {
-                //await _aPISharpSpring.UpdateLead(leadDTO);
+                var lead = await _aPISharpSpring.GetLeadByEmail(leadToUpdate.EMAIL);
+                if (lead.result.lead.Count() > 1)
+                {
+                    _logger.LogError("Retorno do lead por email tem mais de um registro. ", leadToUpdate.EMAIL);
+                }
+                else
+                {
+                    var resultUpdate = await _aPISharpSpring.UpdateLead(lead.result.lead.FirstOrDefault());
 
-                //Se retorno ok atualiza na tabela que o lead foi processado
+                    if (resultUpdate.error == null)
+                    {
+                        _intPessoaRepository.UpdateLead(leadToUpdate.IDPESSOA);
+                    }
+                }
             }
 
             //Executa API Omnibees
-            await _aPISharpSpring.GetLeads();
+            //await _aPISharpSpring.GetLeads();
 
             //update na tabela q a task executou com sucesso
-
+            _intPessoaRepository.UpdateParam();
 
 
             _logger.LogInformation("Worker finalizou: {time}", DateTimeOffset.Now);
-            //await Task.Delay(1000, stoppingToken);
         }
     }
 }
