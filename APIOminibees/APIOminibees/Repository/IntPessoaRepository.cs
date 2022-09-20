@@ -19,17 +19,18 @@ namespace APIOminibees.Repository
             _context = context;
         }
 
-        public ResponseDtoWithData<PessoaDTO> GetAll()
+        public ResponseDtoWithData<PessoaDTO> GetAll(DateTime ultimaExecucao)
         {
             _logger.LogInformation("Pesquisando informações de pessoa");
 
             var query = @"SELECT * FROM INT_PESSOA t
-                        WHERE EMAIL IS NOT NULL AND PROCESSADO != 'S'";
+                        WHERE EMAIL IS NOT NULL AND PROCESSADO != 'S' AND (DATACRIACAO > :DATAULTIMAEXECUCAO OR DATAATUALIZACAO > :DATAULTIMAEXECUCAO)";
             try
             {
                 using (var connection = _context.CreateConnection())
                 {
                     OracleCommand cmd = new OracleCommand(query, connection);
+                    cmd.Parameters.Add("DATAULTIMAEXECUCAO", ultimaExecucao);
                     connection.Open();
                     cmd.CommandText = query;
                     OracleDataReader dr = cmd.ExecuteReader();
@@ -116,6 +117,37 @@ namespace APIOminibees.Repository
             {
                 _logger.LogError(string.Concat("Erro update lead INT_PARAM. Message:", ex.Message, ex.StackTrace));
                 return new ResponseDTO
+                {
+                    IsOk = false,
+                    Error = ex.Message
+                };
+            }
+        }
+
+        public ResponseDtoWithData<DateTime> GetMaxParam()
+        {
+            var query = @"SELECT MAX(DATAEXECUCAO) AS ULTIMA_EXECUCAO FROM INT_PARAM";
+            try
+            {
+                using (var connection = _context.CreateConnection())
+                {
+                    OracleCommand cmd = new OracleCommand(query, connection);
+                    connection.Open();
+                    cmd.CommandText = query;
+                    var result = connection.Query<DateTime>(query);
+                    connection.Close();
+
+                    return new ResponseDtoWithData<DateTime>
+                    {
+                        IsOk = true,
+                        Data = result.ToList()
+                    };
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(string.Concat("Erro ultima execucao INT_PARAM. Message:", ex.Message, ex.StackTrace));
+                return new ResponseDtoWithData<DateTime>
                 {
                     IsOk = false,
                     Error = ex.Message

@@ -57,19 +57,23 @@ namespace APIOminibees.API
             _logger.LogInformation(resultContent);
         }
 
-        public async Task<ResponseApiDTO> CreateLead(LeadDTO lead)
+        public async Task<ResponseApiDTO> CreateLead(List<LeadDTO> leads)
         {
-            _logger.LogInformation(String.Concat("Criar lead. Email:", lead.emailAddress));
+            var leadJson = "";
+            foreach (var lead in leads)
+            {
+                _logger.LogInformation(String.Concat("Criar lead. Email:", lead.emailAddress));
+                lead.accountID = 0;
+                lead.ownerID = 0;
+                lead.campaignID = 0;
+                lead.leadScore = 0;
+                lead.active = 1;
+                //lead.id = 0;
+                var leadToAdd = JsonConvert.SerializeObject(lead);
+                leadJson = String.Concat(leadJson, leadToAdd, ",");
+            }
 
-            lead.accountID = 0;
-            lead.ownerID = 0;
-            lead.campaignID = 0;
-            lead.leadScore = 0;
-            lead.active = 1;
-            //lead.id = 0;
-            var leadToAdd = JsonConvert.SerializeObject(lead);
-
-            var body = "{\"method\": \"createLeads\",\"params\": {\"objects\": [ "+ leadToAdd +"]},\"id\": 0}";
+            var body = "{\"method\": \"createLeads\",\"params\": {\"objects\": [ "+ leadJson +"]},\"id\": 0}";
 
             var json = JsonConvert.SerializeObject(body).Replace("\\", "").Replace("\"{", "{").Replace("}\"", "}");
             var data = new StringContent(json, Encoding.UTF8, "application/json");

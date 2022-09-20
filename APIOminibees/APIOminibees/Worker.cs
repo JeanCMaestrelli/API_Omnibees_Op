@@ -2,6 +2,7 @@ using APIOminibees.API;
 using APIOminibees.DTO;
 using APIOminibees.Repository;
 using AutoMapper;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using System;
@@ -19,19 +20,31 @@ namespace APIOminibees
         private readonly IIntPessoaRepository _intPessoaRepository;
         private readonly IAPISharpSpring _aPISharpSpring;
         public readonly IMapper _mapper;
+        private readonly IConfiguration _configuration;
+        private readonly int _maxApiLeads = 0;
 
-        public Worker(ILogger<Worker> logger, IProcIntOmniebeesRepository procIntOmniebeesRepository, IIntPessoaRepository intPessoaRepository, IAPISharpSpring aPISharpSpring, IMapper mapper)
+        public Worker(ILogger<Worker> logger, IProcIntOmniebeesRepository procIntOmniebeesRepository, IIntPessoaRepository intPessoaRepository, 
+            IAPISharpSpring aPISharpSpring, IMapper mapper, IConfiguration configuration)
         {
             _logger = logger;
             _procIntOmniebeesRepository = procIntOmniebeesRepository;
             _intPessoaRepository = intPessoaRepository;
             _aPISharpSpring = aPISharpSpring;
             _mapper = mapper;
+            _configuration = configuration;
+
+            _maxApiLeads = Convert.ToInt32(_configuration.GetSection("API").GetChildren().First().Value);
         }
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
             _logger.LogInformation("Worker iniciou: {time}", DateTimeOffset.Now);
+
+            var ultimaExecucao = _intPessoaRepository.GetMaxParam().Data.FirstOrDefault();
+            _logger.LogInformation("Ultima execução do worker: {time}", ultimaExecucao.ToString());
+
+            //Executa API Omnibees
+            //await _aPISharpSpring.GetLeads();
 
             //Executar Procedure de varredura INT_OMINIEBEES
             //_procIntOmniebeesRepository.ExecProc();
@@ -44,18 +57,44 @@ namespace APIOminibees
             var leadsToUpdate = result.Data.Where(x => x.ACAO.Equals("U"));
 
             //Add leads API
-            _logger.LogInformation("Leads para adicionar: {count}", leadsToAdd.Count());            
-            foreach (var leadToAdd in leadsToAdd)
+            _logger.LogInformation("Quantidade máxima de registros por lotes na API: {_maxApiLeads}", _maxApiLeads);
+            _logger.LogInformation("Leads para adicionar: {count}", leadsToAdd.Count());
+            var leadAdded = 0;
+            var leadCount = leadsToAdd.Count();
+            do
             {
-                var lead = _mapper.Map<PessoaDTO, LeadDTO>(leadToAdd);
-
-                var resultCreate = await _aPISharpSpring.CreateLead(lead);
-
-                if(resultCreate.error == null)
+                var leadToAdd = new List<PessoaDTO>();
+                foreach (var lead in leadsToAdd.ToList().GetRange(leadAdded, _maxApiLeads))
                 {
-                    _intPessoaRepository.UpdateLead(leadToAdd.IDPESSOA);
+                    leadToAdd.Add(lead);
+                    leadAdded++;
                 }
-            }
+
+                var leadToAddDTO = _mapper.Map<List<PessoaDTO>, List<LeadDTO>>(leadToAdd);
+                var resultCreate = await _aPISharpSpring.CreateLead(leadToAddDTO);
+
+                if (resultCreate.error == null)
+                {
+                    foreach (var lead in leadToAdd)
+                    {
+                        _intPessoaRepository.UpdateLead(lead.IDPESSOA);
+                    }
+                    
+                }
+
+            } while (leadCount > leadAdded);
+            
+            //foreach (var leadToAdd in leadsToAdd)
+            //{
+            //    var lead = _mapper.Map<PessoaDTO, LeadDTO>(leadToAdd);
+
+            //    var resultCreate = await _aPISharpSpring.CreateLead(lead);
+
+            //    if(resultCreate.error == null)
+            //    {
+            //        _intPessoaRepository.UpdateLead(leadToAdd.IDPESSOA);
+            //    }
+            //}
 
             //Delete leads API
             _logger.LogInformation("Leads para deletar: {count}", leadsToDelete.Count());
@@ -97,14 +136,11 @@ namespace APIOminibees
                 }
             }
 
-            //Executa API Omnibees
-            //await _aPISharpSpring.GetLeads();
-
             //update na tabela q a task executou com sucesso
             _intPessoaRepository.UpdateParam();
-
-
             _logger.LogInformation("Worker finalizou: {time}", DateTimeOffset.Now);
+
+            result.Data = null;
         }
     }
 }
