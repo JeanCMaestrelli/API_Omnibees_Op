@@ -11,7 +11,8 @@ namespace APIOminibees
         public AutoMapperProfile()
         {
             CreateMap<PessoaDTO, LeadDTO>()
-                .ForMember(dest => dest.firstName, opt => opt.MapFrom(src => src.NOME))
+                .ForMember(dest => dest.firstName, opt => opt.MapFrom(src => src.FIRSTNAME))
+                .ForMember(dest => dest.lastName, opt => opt.MapFrom(src => src.LASTNAME))
                 .ForMember(dest => dest.emailAddress, opt => opt.MapFrom(src => src.EMAIL))
                 .ForMember(dest => dest.phoneNumber, opt => opt.MapFrom(src => src.TELEFONE))
                 .ForMember(dest => dest.street, opt => opt.MapFrom(src => src.LOGRADOURO))
@@ -19,6 +20,8 @@ namespace APIOminibees
                 .ForMember(dest => dest.state, opt => opt.MapFrom(src => src.CODESTADO))
                 .ForMember(dest => dest.country, opt => opt.MapFrom(src => src.PAIS))
                 .ForMember(dest => dest.companyName, opt => opt.MapFrom(src => src.RAZAOSOCIAL))
+                .ForMember(dest => dest.id, opt => opt.MapFrom(src => src.IDAPI))
+                //.ForMember(dest => dest.idPessoa, opt => opt.MapFrom(src => src.IDPESSOA))
                 .ReverseMap();
                 //    public int IDPESSOA { get; set; }
                 //public string  { get; set; }

@@ -37,6 +37,9 @@ namespace APIOminibees.DTO
         public string TELEFONE { get; set; }
         public string PROCESSADO { get; set; }
         public DateTime DATAPROCESSAMENTO { get; set; }
+        public long IDAPI { get; set; }
+        public string FIRSTNAME { get; set; }
+        public string LASTNAME { get; set; }
 
     }
 }

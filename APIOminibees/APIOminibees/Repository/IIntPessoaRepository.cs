@@ -9,6 +9,7 @@ namespace APIOminibees.Repository
     {
         public ResponseDtoWithData<PessoaDTO> GetAll(DateTime ultimaExecucao);
         public ResponseDTO UpdateLead(int idPessoa);
+        public ResponseDTO UpdateIdApiLead(int idPessoa, long idLead);
         public ResponseDTO UpdateParam();
         public ResponseDtoWithData<DateTime> GetMaxParam();
     }

@@ -26,6 +26,7 @@ namespace APIOminibees.DTO
         public string state { get; set; }
         //public string zipCode { get; set; }
         public string phoneNumber { get; set; }
+        //public int idPessoa { get; set; }
 
     }
 }

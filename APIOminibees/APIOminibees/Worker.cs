@@ -33,7 +33,7 @@ namespace APIOminibees
             _mapper = mapper;
             _configuration = configuration;
 
-            _maxApiLeads = Convert.ToInt32(_configuration.GetSection("API").GetChildren().First().Value);
+            _maxApiLeads = Convert.ToInt32(_configuration.GetSection("API").GetSection("MaxApiLeads").Value);
         }
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -47,54 +47,33 @@ namespace APIOminibees
             //await _aPISharpSpring.GetLeads();
 
             //Executar Procedure de varredura INT_OMINIEBEES
-            //_procIntOmniebeesRepository.ExecProc();
+            _procIntOmniebeesRepository.ExecProc();
 
             //Pegar informações dos clientes que precisar ser inseridos/atualizados/deletados da API
-            var result = _intPessoaRepository.GetAll();
+            var result = _intPessoaRepository.GetAll(ultimaExecucao);
 
             var leadsToAdd = result.Data.Where(x => x.ACAO.Equals("I"));
             var leadsToDelete = result.Data.Where(x => x.ACAO.Equals("D"));
             var leadsToUpdate = result.Data.Where(x => x.ACAO.Equals("U"));
 
             //Add leads API
-            _logger.LogInformation("Quantidade máxima de registros por lotes na API: {_maxApiLeads}", _maxApiLeads);
-            _logger.LogInformation("Leads para adicionar: {count}", leadsToAdd.Count());
-            var leadAdded = 0;
-            var leadCount = leadsToAdd.Count();
-            do
+            _logger.LogInformation("Leads para incluir: {count}", leadsToAdd.Count());
+            foreach (var leadToAdd in leadsToAdd)
             {
-                var leadToAdd = new List<PessoaDTO>();
-                foreach (var lead in leadsToAdd.ToList().GetRange(leadAdded, _maxApiLeads))
+                var lead = _mapper.Map<PessoaDTO, LeadDTO>(leadToAdd);
+
+                var resultCreate = await _aPISharpSpring.CreateLead(lead);
+
+                if (resultCreate.error.Count() == 0)
                 {
-                    leadToAdd.Add(lead);
-                    leadAdded++;
+                    _intPessoaRepository.UpdateLead(leadToAdd.IDPESSOA);
+                    _intPessoaRepository.UpdateIdApiLead(leadToAdd.IDPESSOA, resultCreate.result.creates.FirstOrDefault().id);
                 }
-
-                var leadToAddDTO = _mapper.Map<List<PessoaDTO>, List<LeadDTO>>(leadToAdd);
-                var resultCreate = await _aPISharpSpring.CreateLead(leadToAddDTO);
-
-                if (resultCreate.error == null)
+                else
                 {
-                    foreach (var lead in leadToAdd)
-                    {
-                        _intPessoaRepository.UpdateLead(lead.IDPESSOA);
-                    }
-                    
+                    _logger.LogError("Erro ao incluir um Lead {0} email {1} id {2}", resultCreate.error.FirstOrDefault().message, leadToAdd.EMAIL, leadToAdd.IDPESSOA);
                 }
-
-            } while (leadCount > leadAdded);
-            
-            //foreach (var leadToAdd in leadsToAdd)
-            //{
-            //    var lead = _mapper.Map<PessoaDTO, LeadDTO>(leadToAdd);
-
-            //    var resultCreate = await _aPISharpSpring.CreateLead(lead);
-
-            //    if(resultCreate.error == null)
-            //    {
-            //        _intPessoaRepository.UpdateLead(leadToAdd.IDPESSOA);
-            //    }
-            //}
+            }
 
             //Delete leads API
             _logger.LogInformation("Leads para deletar: {count}", leadsToDelete.Count());
@@ -109,7 +88,7 @@ namespace APIOminibees
                 {
                     var resultDelete = await _aPISharpSpring.DeleteLead(lead.result.lead.FirstOrDefault().id);
 
-                    if (resultDelete.error == null)
+                    if (resultDelete.error.Count() == 0)
                     {
                         _intPessoaRepository.UpdateLead(leadToDelete.IDPESSOA);
                     }
@@ -127,9 +106,11 @@ namespace APIOminibees
                 }
                 else
                 {
-                    var resultUpdate = await _aPISharpSpring.UpdateLead(lead.result.lead.FirstOrDefault());
+                    var leadDTO = _mapper.Map<PessoaDTO, LeadDTO>(leadToUpdate);
+                    leadDTO.id = lead.result.lead.FirstOrDefault().id;
+                    var resultUpdate = await _aPISharpSpring.UpdateLead(leadDTO);
 
-                    if (resultUpdate.error == null)
+                    if (resultUpdate.error.Count() == 0)
                     {
                         _intPessoaRepository.UpdateLead(leadToUpdate.IDPESSOA);
                     }

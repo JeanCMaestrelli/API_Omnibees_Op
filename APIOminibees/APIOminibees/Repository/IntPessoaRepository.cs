@@ -24,7 +24,10 @@ namespace APIOminibees.Repository
             _logger.LogInformation("Pesquisando informações de pessoa");
 
             var query = @"SELECT * FROM INT_PESSOA t
-                        WHERE EMAIL IS NOT NULL AND PROCESSADO != 'S' AND (DATACRIACAO > :DATAULTIMAEXECUCAO OR DATAATUALIZACAO > :DATAULTIMAEXECUCAO)";
+                        WHERE EMAIL IS NOT NULL
+                        AND (DATACRIACAO > :DATAULTIMAEXECUCAO OR DATAATUALIZACAO > :DATAULTIMAEXECUCAO)
+                        AND (PROCESSADO != 'S' OR (PROCESSADO == 'S' AND ACAO IN ('D', 'U')))";
+
             try
             {
                 using (var connection = _context.CreateConnection())
@@ -148,6 +151,39 @@ namespace APIOminibees.Repository
             {
                 _logger.LogError(string.Concat("Erro ultima execucao INT_PARAM. Message:", ex.Message, ex.StackTrace));
                 return new ResponseDtoWithData<DateTime>
+                {
+                    IsOk = false,
+                    Error = ex.Message
+                };
+            }
+        }
+
+        public ResponseDTO UpdateIdApiLead(int idPessoa, long idLead)
+        {
+            _logger.LogInformation("Update lead idPessoa {idPessoa} com o IdApi {idLead}", idPessoa, idLead);
+
+            var query = @"UPDATE INT_PESSOA SET IDAPI = " + idLead + " WHERE IDPESSOA = " + idPessoa;
+
+            try
+            {
+                using (var connection = _context.CreateConnection())
+                {
+                    OracleCommand cmd = new OracleCommand(query, connection);
+                    connection.Open();
+                    cmd.CommandText = query;
+                    cmd.ExecuteNonQuery();
+                    connection.Close();
+
+                    return new ResponseDTO
+                    {
+                        IsOk = true
+                    };
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(string.Concat("Erro update IDAPI int_pessoa. Message:", ex.Message, ex.StackTrace));
+                return new ResponseDTO
                 {
                     IsOk = false,
                     Error = ex.Message
