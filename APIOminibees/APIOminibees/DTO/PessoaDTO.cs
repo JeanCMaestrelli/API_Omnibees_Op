@@ -40,6 +40,8 @@ namespace APIOminibees.DTO
         public long IDAPI { get; set; }
         public string FIRSTNAME { get; set; }
         public string LASTNAME { get; set; }
+        public string NACIONALIDADE { get; set; }
+        public string NATURALIDADE { get; set; }
 
     }
 }

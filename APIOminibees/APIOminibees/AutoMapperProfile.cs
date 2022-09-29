@@ -21,6 +21,8 @@ namespace APIOminibees
                 .ForMember(dest => dest.country, opt => opt.MapFrom(src => src.PAIS))
                 .ForMember(dest => dest.companyName, opt => opt.MapFrom(src => src.RAZAOSOCIAL))
                 .ForMember(dest => dest.id, opt => opt.MapFrom(src => src.IDAPI))
+                .ForMember(dest => dest.nacionalidade__lead__6335df86d9fe1, opt => opt.MapFrom(src => src.NACIONALIDADE))
+                .ForMember(dest => dest.naturalidade__lead__6335e016d2c94, opt => opt.MapFrom(src => src.NATURALIDADE))
                 //.ForMember(dest => dest.idPessoa, opt => opt.MapFrom(src => src.IDPESSOA))
                 .ReverseMap();
                 //    public int IDPESSOA { get; set; }

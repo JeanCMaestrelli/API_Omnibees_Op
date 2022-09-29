@@ -7,7 +7,7 @@ namespace APIOminibees.Repository
 {
     public interface IIntPessoaRepository
     {
-        public ResponseDtoWithData<PessoaDTO> GetAll(DateTime ultimaExecucao);
+        public ResponseDtoWithData<PessoaDTO> GetAll();
         public ResponseDTO UpdateLead(int idPessoa);
         public ResponseDTO UpdateIdApiLead(int idPessoa, long idLead);
         public ResponseDTO UpdateParam();

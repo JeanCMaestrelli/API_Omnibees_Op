@@ -50,7 +50,7 @@ namespace APIOminibees
             _procIntOmniebeesRepository.ExecProc();
 
             //Pegar informações dos clientes que precisar ser inseridos/atualizados/deletados da API
-            var result = _intPessoaRepository.GetAll(ultimaExecucao);
+            var result = _intPessoaRepository.GetAll();
 
             var leadsToAdd = result.Data.Where(x => x.ACAO.Equals("I"));
             var leadsToDelete = result.Data.Where(x => x.ACAO.Equals("D"));

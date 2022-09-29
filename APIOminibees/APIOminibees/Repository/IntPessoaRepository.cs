@@ -19,21 +19,20 @@ namespace APIOminibees.Repository
             _context = context;
         }
 
-        public ResponseDtoWithData<PessoaDTO> GetAll(DateTime ultimaExecucao)
+        public ResponseDtoWithData<PessoaDTO> GetAll()
         {
             _logger.LogInformation("Pesquisando informações de pessoa");
 
             var query = @"SELECT * FROM INT_PESSOA t
-                        WHERE EMAIL IS NOT NULL
-                        AND (DATACRIACAO > :DATAULTIMAEXECUCAO OR DATAATUALIZACAO > :DATAULTIMAEXECUCAO)
-                        AND (PROCESSADO != 'S' OR (PROCESSADO == 'S' AND ACAO IN ('D', 'U')))";
+                        WHERE (EMAIL IS NOT NULL)
+                        AND (DATACRIACAO > (SELECT MAX(DATAEXECUCAO) AS ULTIMA_EXECUCAO FROM INT_PARAM) OR DATAATUALIZACAO > (SELECT MAX(DATAEXECUCAO) AS ULTIMA_EXECUCAO FROM INT_PARAM))
+                        AND (PROCESSADO != 'S' OR (PROCESSADO = 'S' AND ACAO IN ('D', 'U')))";
 
             try
             {
                 using (var connection = _context.CreateConnection())
                 {
                     OracleCommand cmd = new OracleCommand(query, connection);
-                    cmd.Parameters.Add("DATAULTIMAEXECUCAO", ultimaExecucao);
                     connection.Open();
                     cmd.CommandText = query;
                     OracleDataReader dr = cmd.ExecuteReader();
