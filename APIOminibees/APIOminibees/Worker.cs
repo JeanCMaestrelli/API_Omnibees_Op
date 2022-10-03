@@ -47,7 +47,11 @@ namespace APIOminibees
             //await _aPISharpSpring.GetLeads();
 
             //Executar Procedure de varredura INT_OMINIEBEES
-            _procIntOmniebeesRepository.ExecProc();
+            var retProcedure = _procIntOmniebeesRepository.ExecProc();
+            if(retProcedure.Error != null)
+            {
+                _logger.LogError("Erro ao executar a procedure. ErrorMesage: {0}", retProcedure.Error);
+            }
 
             //Pegar informações dos clientes que precisar ser inseridos/atualizados/deletados da API
             var result = _intPessoaRepository.GetAll();
