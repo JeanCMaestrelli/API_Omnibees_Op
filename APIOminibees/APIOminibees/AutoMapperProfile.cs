@@ -23,6 +23,10 @@ namespace APIOminibees
                 .ForMember(dest => dest.id, opt => opt.MapFrom(src => src.IDAPI))
                 .ForMember(dest => dest.nacionalidade__lead__6335df86d9fe1, opt => opt.MapFrom(src => src.NACIONALIDADE))
                 .ForMember(dest => dest.naturalidade__lead__6335e016d2c94, opt => opt.MapFrom(src => src.NATURALIDADE))
+                .ForMember(dest => dest.origem_da_reserva_lead_632cbdd551904, opt => opt.MapFrom(src => src.ORIGEMRESERVA))
+                .ForMember(dest => dest.n_mero_da_reservalead_6320cd2d0459f, opt => opt.MapFrom(src => src.NRORESERVA))
+                .ForMember(dest => dest.data_de_nascimento_lead_63160637b0584, opt => opt.MapFrom(src => src.DATANASC))
+                .ForMember(dest => dest.sexo_lead_631605f805eb1, opt => opt.MapFrom(src => src.SEXO))
                 //.ForMember(dest => dest.idPessoa, opt => opt.MapFrom(src => src.IDPESSOA))
                 .ReverseMap();
                 //    public int IDPESSOA { get; set; }

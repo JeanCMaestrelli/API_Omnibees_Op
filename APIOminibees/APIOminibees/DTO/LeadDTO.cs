@@ -28,6 +28,10 @@ namespace APIOminibees.DTO
         public string phoneNumber { get; set; }
         public string nacionalidade__lead__6335df86d9fe1 { get; set; }
         public string naturalidade__lead__6335e016d2c94 { get; set; }
+        public string origem_da_reserva_lead_632cbdd551904 { get; set; }
+        public string n_mero_da_reservalead_6320cd2d0459f { get; set; }
+        public string data_de_nascimento_lead_63160637b0584 { get; set; }
+        public string sexo_lead_631605f805eb1 { get; set; }  
         //public int idPessoa { get; set; }
 
     }

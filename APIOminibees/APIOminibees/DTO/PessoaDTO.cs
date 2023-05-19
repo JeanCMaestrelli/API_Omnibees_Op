@@ -42,6 +42,8 @@ namespace APIOminibees.DTO
         public string LASTNAME { get; set; }
         public string NACIONALIDADE { get; set; }
         public string NATURALIDADE { get; set; }
+        public string ORIGEMRESERVA { get; set; }
+        public string NRORESERVA { get; set; }
 
     }
 }
