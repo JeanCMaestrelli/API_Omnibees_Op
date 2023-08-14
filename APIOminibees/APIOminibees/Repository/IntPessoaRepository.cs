@@ -19,14 +19,15 @@ namespace APIOminibees.Repository
             _context = context;
         }
 
-        public ResponseDtoWithData<PessoaDTO> GetAll()
+        public ResponseDtoWithData<PessoaDTO> GetAll(int idHotel)
         {
-            _logger.LogInformation("Pesquisando informações de pessoa");
+            _logger.LogInformation("Pesquisando informações de pessoa do idHotel {0}", idHotel);
 
             var query = @"SELECT * FROM INT_PESSOA t
                         WHERE (EMAIL IS NOT NULL)
                         AND (DATACRIACAO > (SELECT MAX(DATAEXECUCAO) AS ULTIMA_EXECUCAO FROM INT_PARAM) OR DATAATUALIZACAO > (SELECT MAX(DATAEXECUCAO) AS ULTIMA_EXECUCAO FROM INT_PARAM))
-                        AND (PROCESSADO != 'S' OR (PROCESSADO = 'S' AND ACAO IN ('D', 'U')))";
+                        AND (PROCESSADO != 'S' OR (PROCESSADO = 'S' AND ACAO IN ('D', 'U'))) 
+                        AND IDHOTEL = " + idHotel;
 
             try
             {
@@ -126,9 +127,9 @@ namespace APIOminibees.Repository
             }
         }
 
-        public ResponseDtoWithData<DateTime> GetMaxParam()
+        public ResponseDtoWithData<IntParamDTO> GetMaxParam()
         {
-            var query = @"SELECT MAX(DATAEXECUCAO) AS ULTIMA_EXECUCAO FROM INT_PARAM";
+            var query = @"SELECT MAX(DATAEXECUCAO) AS ULTIMA_EXECUCAO, IDHOTEL FROM INT_PARAM GROUP BY IDHOTEL";
             try
             {
                 using (var connection = _context.CreateConnection())
@@ -136,10 +137,10 @@ namespace APIOminibees.Repository
                     OracleCommand cmd = new OracleCommand(query, connection);
                     connection.Open();
                     cmd.CommandText = query;
-                    var result = connection.Query<DateTime>(query);
+                    var result = connection.Query<IntParamDTO>(query);
                     connection.Close();
 
-                    return new ResponseDtoWithData<DateTime>
+                    return new ResponseDtoWithData<IntParamDTO>
                     {
                         IsOk = true,
                         Data = result.ToList()
@@ -149,7 +150,7 @@ namespace APIOminibees.Repository
             catch (Exception ex)
             {
                 _logger.LogError(string.Concat("Erro ultima execucao INT_PARAM. Message:", ex.Message, ex.StackTrace));
-                return new ResponseDtoWithData<DateTime>
+                return new ResponseDtoWithData<IntParamDTO>
                 {
                     IsOk = false,
                     Error = ex.Message

@@ -7,10 +7,10 @@ namespace APIOminibees.Repository
 {
     public interface IIntPessoaRepository
     {
-        public ResponseDtoWithData<PessoaDTO> GetAll();
+        public ResponseDtoWithData<PessoaDTO> GetAll(int idHotel);
         public ResponseDTO UpdateLead(int idPessoa);
         public ResponseDTO UpdateIdApiLead(int idPessoa, long idLead);
         public ResponseDTO UpdateParam();
-        public ResponseDtoWithData<DateTime> GetMaxParam();
+        public ResponseDtoWithData<IntParamDTO> GetMaxParam();
     }
 }

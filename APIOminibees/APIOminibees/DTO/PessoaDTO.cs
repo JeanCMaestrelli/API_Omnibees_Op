@@ -44,6 +44,7 @@ namespace APIOminibees.DTO
         public string NATURALIDADE { get; set; }
         public string ORIGEMRESERVA { get; set; }
         public string NRORESERVA { get; set; }
+        public int IDHOTEL { get; set; }
 
     }
 }

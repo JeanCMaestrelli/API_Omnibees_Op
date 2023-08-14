@@ -19,7 +19,7 @@ namespace APIOminibees.Repository
             _context = context;
         }
 
-        public ResponseDTO ExecProc()
+        public ResponseDTO ExecProc(IntParamDTO intParamDTO)
         {
             _logger.LogInformation("Executando Procedure");
             var query = @"INT_OMINIEBEES";

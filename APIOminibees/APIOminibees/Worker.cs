@@ -40,92 +40,96 @@ namespace APIOminibees
         {
             _logger.LogInformation("Worker iniciou: {time}", DateTimeOffset.Now);
 
-            var ultimaExecucao = _intPessoaRepository.GetMaxParam().Data.FirstOrDefault();
-            _logger.LogInformation("Ultima execução do worker: {time}", ultimaExecucao.ToString());
 
-            //Executa API Omnibees
-            //await _aPISharpSpring.GetLeads();
+            var ultimaExecucaoPorHotel = _intPessoaRepository.GetMaxParam().Data;
 
-            //Executar Procedure de varredura INT_OMINIEBEES
-            var retProcedure = _procIntOmniebeesRepository.ExecProc();
-            if(retProcedure.Error != null)
+            foreach (var ultimaExecucao in ultimaExecucaoPorHotel)
             {
-                _logger.LogError("Erro ao executar a procedure. ErrorMesage: {0}", retProcedure.Error);
-            }
+                _logger.LogInformation("Ultima execução do hotel {0} foi {1}. Iniciando nova execução...", ultimaExecucao.IDHOTEL, ultimaExecucao.ULTIMA_EXECUCAO);
+                //Executa API Omnibees
+                //await _aPISharpSpring.GetLeads();
 
-            //Pegar informações dos clientes que precisar ser inseridos/atualizados/deletados da API
-            var result = _intPessoaRepository.GetAll();
-
-            var leadsToAdd = result.Data.Where(x => x.ACAO.Equals("I"));
-            var leadsToDelete = result.Data.Where(x => x.ACAO.Equals("D"));
-            var leadsToUpdate = result.Data.Where(x => x.ACAO.Equals("U"));
-
-            //Add leads API
-            _logger.LogInformation("Leads para incluir: {count}", leadsToAdd.Count());
-            foreach (var leadToAdd in leadsToAdd)
-            {
-                var lead = _mapper.Map<PessoaDTO, LeadDTO>(leadToAdd);
-
-                var resultCreate = await _aPISharpSpring.CreateLead(lead);
-
-                if (resultCreate.error.Count() == 0)
+                //Executar Procedure de varredura INT_OMINIEBEES
+                var retProcedure = _procIntOmniebeesRepository.ExecProc(ultimaExecucao);
+                if (retProcedure.Error != null)
                 {
-                    _intPessoaRepository.UpdateLead(leadToAdd.IDPESSOA);
-                    _intPessoaRepository.UpdateIdApiLead(leadToAdd.IDPESSOA, resultCreate.result.creates.FirstOrDefault().id);
+                    _logger.LogError("Erro ao executar a procedure. ErrorMesage: {0}", retProcedure.Error);
                 }
-                else
-                {
-                    _logger.LogError("Erro ao incluir um Lead {0} email {1} id {2}", resultCreate.error.FirstOrDefault().message, leadToAdd.EMAIL, leadToAdd.IDPESSOA);
-                }
-            }
 
-            //Delete leads API
-            _logger.LogInformation("Leads para deletar: {count}", leadsToDelete.Count());
-            foreach (var leadToDelete in leadsToDelete)
-            {
-                var lead = await _aPISharpSpring.GetLeadByEmail(leadToDelete.EMAIL);
-                if (lead.result.lead.Count() > 1)
-                {
-                    _logger.LogError("Retorno do lead por email tem mais de um registro. ", leadToDelete.EMAIL);
-                }
-                else
-                {
-                    var resultDelete = await _aPISharpSpring.DeleteLead(lead.result.lead.FirstOrDefault().id);
+                //Pegar informações dos clientes que precisar ser inseridos/atualizados/deletados da API
+                var result = _intPessoaRepository.GetAll(ultimaExecucao.IDHOTEL);
 
-                    if (resultDelete.error.Count() == 0)
+                var leadsToAdd = result.Data.Where(x => x.ACAO.Equals("I"));
+                var leadsToDelete = result.Data.Where(x => x.ACAO.Equals("D"));
+                var leadsToUpdate = result.Data.Where(x => x.ACAO.Equals("U"));
+
+                //Add leads API
+                _logger.LogInformation("Leads para incluir: {count}", leadsToAdd.Count());
+                foreach (var leadToAdd in leadsToAdd)
+                {
+                    var lead = _mapper.Map<PessoaDTO, LeadDTO>(leadToAdd);
+
+                    var resultCreate = await _aPISharpSpring.CreateLead(lead);
+
+                    if (resultCreate.error.Count() == 0)
                     {
-                        _intPessoaRepository.UpdateLead(leadToDelete.IDPESSOA);
+                        _intPessoaRepository.UpdateLead(leadToAdd.IDPESSOA);
+                        _intPessoaRepository.UpdateIdApiLead(leadToAdd.IDPESSOA, resultCreate.result.creates.FirstOrDefault().id);
+                    }
+                    else
+                    {
+                        _logger.LogError("Erro ao incluir um Lead {0} email {1} id {2}", resultCreate.error.FirstOrDefault().message, leadToAdd.EMAIL, leadToAdd.IDPESSOA);
                     }
                 }
-            }
 
-            //Update leads API
-            _logger.LogInformation("Leads para atualizar: {count}", leadsToUpdate.Count());
-            foreach (var leadToUpdate in leadsToUpdate)
-            {
-                var lead = await _aPISharpSpring.GetLeadByEmail(leadToUpdate.EMAIL);
-                if (lead.result.lead.Count() > 1)
+                //Delete leads API
+                _logger.LogInformation("Leads para deletar: {count}", leadsToDelete.Count());
+                foreach (var leadToDelete in leadsToDelete)
                 {
-                    _logger.LogError("Retorno do lead por email tem mais de um registro. ", leadToUpdate.EMAIL);
-                }
-                else
-                {
-                    var leadDTO = _mapper.Map<PessoaDTO, LeadDTO>(leadToUpdate);
-                    leadDTO.id = lead.result.lead.FirstOrDefault().id;
-                    var resultUpdate = await _aPISharpSpring.UpdateLead(leadDTO);
-
-                    if (resultUpdate.error.Count() == 0)
+                    var lead = await _aPISharpSpring.GetLeadByEmail(leadToDelete.EMAIL);
+                    if (lead.result.lead.Count() > 1)
                     {
-                        _intPessoaRepository.UpdateLead(leadToUpdate.IDPESSOA);
+                        _logger.LogError("Retorno do lead por email tem mais de um registro. ", leadToDelete.EMAIL);
+                    }
+                    else
+                    {
+                        var resultDelete = await _aPISharpSpring.DeleteLead(lead.result.lead.FirstOrDefault().id);
+
+                        if (resultDelete.error.Count() == 0)
+                        {
+                            _intPessoaRepository.UpdateLead(leadToDelete.IDPESSOA);
+                        }
                     }
                 }
-            }
 
-            //update na tabela q a task executou com sucesso
-            _intPessoaRepository.UpdateParam();
-            _logger.LogInformation("Worker finalizou: {time}", DateTimeOffset.Now);
+                //Update leads API
+                _logger.LogInformation("Leads para atualizar: {count}", leadsToUpdate.Count());
+                foreach (var leadToUpdate in leadsToUpdate)
+                {
+                    var lead = await _aPISharpSpring.GetLeadByEmail(leadToUpdate.EMAIL);
+                    if (lead.result.lead.Count() > 1)
+                    {
+                        _logger.LogError("Retorno do lead por email tem mais de um registro. ", leadToUpdate.EMAIL);
+                    }
+                    else
+                    {
+                        var leadDTO = _mapper.Map<PessoaDTO, LeadDTO>(leadToUpdate);
+                        leadDTO.id = lead.result.lead.FirstOrDefault().id;
+                        var resultUpdate = await _aPISharpSpring.UpdateLead(leadDTO);
 
-            result.Data = null;
+                        if (resultUpdate.error.Count() == 0)
+                        {
+                            _intPessoaRepository.UpdateLead(leadToUpdate.IDPESSOA);
+                        }
+                    }
+                }
+
+                //update na tabela q a task executou com sucesso
+                _intPessoaRepository.UpdateParam();
+                _logger.LogInformation("Worker finalizou: {time}", DateTimeOffset.Now);
+
+                result.Data = null;
+            }   
         }
     }
 }
