@@ -7,6 +7,6 @@ namespace APIOminibees.Repository
 {
     public interface IProcIntOmniebeesRepository
     {
-        public ResponseDTO ExecProc(IntParamDTO intParamDTO);
+        public ResponseDTO ExecProc();
     }
 }

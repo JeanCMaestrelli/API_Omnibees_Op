@@ -19,7 +19,7 @@ namespace APIOminibees.Repository
             _context = context;
         }
 
-        public ResponseDTO ExecProc(IntParamDTO intParamDTO)
+        public ResponseDTO ExecProc()
         {
             _logger.LogInformation("Executando Procedure");
             var query = @"INT_OMINIEBEES";
@@ -30,7 +30,7 @@ namespace APIOminibees.Repository
                 using (OracleCommand command = new OracleCommand(query, connection))
                 {
                     command.CommandType = System.Data.CommandType.StoredProcedure;
-                    command.Parameters.Add("DATAINICIAL", OracleDbType.Date).Value = "01/01/2022";
+                    //command.Parameters.Add("DATAINICIAL", OracleDbType.Date).Value = "01/01/2022";
                     command.Connection.Open();
                     command.ExecuteNonQuery();
                     command.Connection.Close();

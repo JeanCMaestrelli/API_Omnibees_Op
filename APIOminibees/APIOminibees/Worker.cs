@@ -40,6 +40,12 @@ namespace APIOminibees
         {
             _logger.LogInformation("Worker iniciou: {time}", DateTimeOffset.Now);
 
+            //Executar Procedure de varredura INT_OMINIEBEES
+            var retProcedure = _procIntOmniebeesRepository.ExecProc();
+            if (retProcedure.Error != null)
+            {
+                _logger.LogError("Erro ao executar a procedure. ErrorMesage: {0}", retProcedure.Error);
+            }
 
             var ultimaExecucaoPorHotel = _intPessoaRepository.GetMaxParam().Data;
 
@@ -48,13 +54,6 @@ namespace APIOminibees
                 _logger.LogInformation("Ultima execução do hotel {0} foi {1}. Iniciando nova execução...", ultimaExecucao.IDHOTEL, ultimaExecucao.ULTIMA_EXECUCAO);
                 //Executa API Omnibees
                 //await _aPISharpSpring.GetLeads();
-
-                //Executar Procedure de varredura INT_OMINIEBEES
-                var retProcedure = _procIntOmniebeesRepository.ExecProc(ultimaExecucao);
-                if (retProcedure.Error != null)
-                {
-                    _logger.LogError("Erro ao executar a procedure. ErrorMesage: {0}", retProcedure.Error);
-                }
 
                 //Pegar informações dos clientes que precisar ser inseridos/atualizados/deletados da API
                 var result = _intPessoaRepository.GetAll(ultimaExecucao.IDHOTEL);
@@ -125,7 +124,7 @@ namespace APIOminibees
                 }
 
                 //update na tabela q a task executou com sucesso
-                _intPessoaRepository.UpdateParam();
+                _intPessoaRepository.UpdateParam(ultimaExecucao.IDHOTEL);
                 _logger.LogInformation("Worker finalizou: {time}", DateTimeOffset.Now);
 
                 result.Data = null;

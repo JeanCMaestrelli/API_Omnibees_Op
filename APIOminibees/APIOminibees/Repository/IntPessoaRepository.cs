@@ -95,11 +95,10 @@ namespace APIOminibees.Repository
             }
         }
 
-        public ResponseDTO UpdateParam()
+        public ResponseDTO UpdateParam(int idHotel)
         {
-            _logger.LogInformation("Update INT_PARAM {0}", DateTime.Now);
-
-            var query = @"insert into INT_PARAM(DATAEXECUCAO) values (SYSDATE)";
+            var query = @"insert into INT_PARAM(DATAEXECUCAO, IDHOTEL) values (SYSDATE, " + idHotel + ")";
+            _logger.LogInformation(query);
             try
             {
                 using (var connection = _context.CreateConnection())
