@@ -218,17 +218,19 @@ namespace APIOminibees.API
 
         public async Task<ResponseApiDTO> GetLeadByEmail(string emailAddress)
         {
-            var body = "{\"method\": \"getLeads\",\"params\": {\"where\": { \"emailAddress\": \"" + emailAddress + "\" }},\"id\": 0}";
-
-            var json = JsonConvert.SerializeObject(body).Replace("\\", "").Replace("\"{", "{").Replace("}\"", "}");
-            var data = new StringContent(json, Encoding.UTF8, "application/json");
-
-            var result = await client.PostAsync(client.BaseAddress, data);
-            string resultContent = await result.Content.ReadAsStringAsync();
-
             try
             {
+                _logger.LogInformation("get lead por email {0}", emailAddress);
+                var body = "{\"method\": \"getLeads\",\"params\": {\"where\": { \"emailAddress\": \"" + emailAddress + "\" }},\"id\": 0}";
+
+                var json = JsonConvert.SerializeObject(body).Replace("\\", "").Replace("\"{", "{").Replace("}\"", "}");
+                var data = new StringContent(json, Encoding.UTF8, "application/json");
+
+                var result = await client.PostAsync(client.BaseAddress, data);
+                string resultContent = await result.Content.ReadAsStringAsync();
+
                 var leadAsJson = JsonConvert.DeserializeObject<ResponseApiDTO>(resultContent);
+                _logger.LogInformation("get lead por email {0}", leadAsJson);
                 return leadAsJson;
             }
             catch (Exception ex)

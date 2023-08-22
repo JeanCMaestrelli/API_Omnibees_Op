@@ -23,12 +23,12 @@ namespace APIOminibees.Repository
         {
             _logger.LogInformation("Pesquisando informações de pessoa do idHotel {0}", idHotel);
 
-            var query = @"SELECT * FROM INT_PESSOA t
-                        WHERE (EMAIL IS NOT NULL)
-                        AND (DATACRIACAO > (SELECT MAX(DATAEXECUCAO) AS ULTIMA_EXECUCAO FROM INT_PARAM) OR DATAATUALIZACAO > (SELECT MAX(DATAEXECUCAO) AS ULTIMA_EXECUCAO FROM INT_PARAM))
-                        AND (PROCESSADO != 'S' OR (PROCESSADO = 'S' AND ACAO IN ('D', 'U')))
-                        AND EMAILVALIDO = 'Y'
-                        AND IDHOTEL = " + idHotel;
+            var query = @"SELECT * FROM INT_PESSOA t " +
+                        "WHERE (EMAIL IS NOT NULL) " +
+                        "AND (DATACRIACAO > (SELECT MAX(DATAEXECUCAO) AS ULTIMA_EXECUCAO FROM INT_PARAM WHERE IDHOTEL = " + idHotel + " ) OR DATAATUALIZACAO > (SELECT MAX(DATAEXECUCAO) AS ULTIMA_EXECUCAO FROM INT_PARAM WHERE IDHOTEL = " + idHotel + ")) " +
+                        "AND (PROCESSADO != 'S' OR (PROCESSADO = 'S' AND ACAO IN ('D', 'U'))) " +
+                        "AND EMAILVALIDO = 'S' " +
+                        "AND IDHOTEL = " + idHotel;
 
             try
             {

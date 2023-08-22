@@ -105,21 +105,32 @@ namespace APIOminibees
                 _logger.LogInformation("Leads para atualizar: {count}", leadsToUpdate.Count());
                 foreach (var leadToUpdate in leadsToUpdate)
                 {
+                    _logger.LogInformation("Inicio get lead by email");
                     var lead = await _aPISharpSpring.GetLeadByEmail(leadToUpdate.EMAIL);
+                    //var lead = await _aPISharpSpring.GetLeadByEmail("contato@example.invalid");
                     if (lead.result.lead.Count() > 1)
                     {
                         _logger.LogError("Retorno do lead por email tem mais de um registro. ", leadToUpdate.EMAIL);
                     }
                     else
                     {
-                        var leadDTO = _mapper.Map<PessoaDTO, LeadDTO>(leadToUpdate);
-                        leadDTO.id = lead.result.lead.FirstOrDefault().id;
-                        var resultUpdate = await _aPISharpSpring.UpdateLead(leadDTO);
-
-                        if (resultUpdate.error.Count() == 0)
+                        _logger.LogInformation("result sem erro");
+                        try
                         {
-                            _intPessoaRepository.UpdateLead(leadToUpdate.IDPESSOA);
+                            var leadDTO = _mapper.Map<PessoaDTO, LeadDTO>(leadToUpdate);
+                            leadDTO.id = lead.result.lead.FirstOrDefault().id;
+                            var resultUpdate = await _aPISharpSpring.UpdateLead(leadDTO);
+
+                            if (resultUpdate.error.Count() == 0)
+                            {
+                                _intPessoaRepository.UpdateLead(leadToUpdate.IDPESSOA);
+                            }
                         }
+                        catch (Exception ex)
+                        {
+                            _logger.LogError("Erro ao update lead {0} {1} {2}", ex.Message, ex.StackTrace, ex.InnerException);
+                        }
+                        
                     }
                 }
 
