@@ -181,24 +181,22 @@ namespace APIOminibees.API
 
         public async Task<ResponseApiDTO> UpdateLead(LeadDTO lead)
         {
-            _logger.LogInformation(String.Concat("Update lead. Email:", lead.emailAddress));
-            //var leadToDeleteEmail = JsonConvert.SerializeObject(lead);
-            lead.accountID = 0;
-            lead.ownerID = 0;
-            lead.campaignID = 0;
-            lead.leadScore = 0;
-            lead.active = 1;
-            var leadToUpdate = JsonConvert.SerializeObject(lead);
-
-            var body = "{\"method\": \"updateLeads\",\"params\": {\"objects\": [" + leadToUpdate + "]},\"id\": 0}";
-
-            var json = JsonConvert.SerializeObject(body).Replace("\\", "").Replace("\"{", "{").Replace("}\"", "}");
-            var data = new StringContent(json, Encoding.UTF8, "application/json");
-
-            var result = await client.PostAsync(client.BaseAddress, data);
-
             try
             {
+                _logger.LogInformation(String.Concat("Update lead. Email:", lead.emailAddress));
+                lead.accountID = 0;
+                lead.ownerID = 0;
+                lead.campaignID = 0;
+                lead.leadScore = 0;
+                lead.active = 1;
+                var leadToUpdate = JsonConvert.SerializeObject(lead);
+
+                var body = "{\"method\": \"updateLeads\",\"params\": {\"objects\": [" + leadToUpdate + "]},\"id\": 0}";
+
+                var json = JsonConvert.SerializeObject(body).Replace("\\", "").Replace("\"{", "{").Replace("}\"", "}");
+                var data = new StringContent(json, Encoding.UTF8, "application/json");
+
+                var result = await client.PostAsync(client.BaseAddress, data);
                 var responseApi = JsonConvert.DeserializeObject<ResponseApiDTO>(await result.Content.ReadAsStringAsync());
                 if (responseApi.error.Count > 0)
                 {
