@@ -1,39 +1,35 @@
+using APIOminibees;
 using APIOminibees.API;
 using APIOminibees.Context;
 using APIOminibees.Repository;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
 using Serilog;
 using System;
 
-namespace APIOminibees
-{
-    public class Program
-    {
-        public static void Main(string[] args)
-        {
-            CreateHostBuilder(args).Build().Run();
 
-            Log.Logger = new LoggerConfiguration()
-                .CreateLogger();
-        }
+var configuration = new ConfigurationBuilder().AddJsonFile($"appsettings.json");
+var config = configuration.Build(); 
+//var logPath = config.GetRequiredSection("LogPath").Value;
+var services = new ServiceCollection();
 
-        public static IHostBuilder CreateHostBuilder(string[] args) =>
-            Host.CreateDefaultBuilder(args)
-                .UseSerilog((hostingContext, loggerConfiguration) =>
-                            loggerConfiguration.ReadFrom.Configuration(hostingContext.Configuration)
-                .WriteTo.File("C:/Logs_CM-API/log.txt",
-                //LogEventLevel.Error,
-                rollingInterval: RollingInterval.Day)
-                .WriteTo.Console())
-                .ConfigureServices((hostContext, services) =>
-                {
-                    services.AddHostedService<Worker>();
-                    services.AddSingleton<DapperContext>();
-                    services.AddSingleton<IProcIntOmniebeesRepository, ProcIntOmniebeesRepository>();
-                    services.AddSingleton<IIntPessoaRepository, IntPessoaRepository>();
-                    services.AddSingleton<IAPISharpSpring, APISharpSpring>();
-                    services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
-                });
-    }
-}
+Log.Logger = new LoggerConfiguration()
+    .WriteTo.File("C:/Logs_CM-API/log.txt", rollingInterval: RollingInterval.Day)
+    .MinimumLevel.Information()
+    .CreateLogger();
+
+services.AddLogging(configure => configure.AddSerilog());
+services.AddTransient<Worker>();
+services.AddSingleton<DapperContext>();
+services.AddSingleton<IProcIntOmniebeesRepository, ProcIntOmniebeesRepository>();
+services.AddSingleton<IIntPessoaRepository, IntPessoaRepository>();
+services.AddSingleton<IAPISharpSpring, APISharpSpring>();
+services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
+
+services.AddTransient<IConfiguration>(sp => {
+    IConfigurationBuilder configurationBuilder = new ConfigurationBuilder();
+    configurationBuilder.AddJsonFile("appsettings.json"); return configurationBuilder.Build();
+});
+
+services.BuildServiceProvider()
+    .GetService<Worker>()!.Run();

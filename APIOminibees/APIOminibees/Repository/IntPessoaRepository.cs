@@ -190,5 +190,38 @@ namespace APIOminibees.Repository
                 };
             }
         }
+
+        public ResponseDTO UpdateIdApiLeadToNull(int idPessoa)
+        {
+            _logger.LogInformation("Update lead idPessoa {idPessoa} alterou IdApi para null para ser reprocessado", idPessoa);
+
+            var query = @"UPDATE INT_PESSOA SET IDAPI = NULL WHERE IDPESSOA = " + idPessoa;
+
+            try
+            {
+                using (var connection = _context.CreateConnection())
+                {
+                    OracleCommand cmd = new OracleCommand(query, connection);
+                    connection.Open();
+                    cmd.CommandText = query;
+                    cmd.ExecuteNonQuery();
+                    connection.Close();
+
+                    return new ResponseDTO
+                    {
+                        IsOk = true
+                    };
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(string.Concat("Erro update IDAPI int_pessoa para null. Message:", ex.Message, ex.StackTrace));
+                return new ResponseDTO
+                {
+                    IsOk = false,
+                    Error = ex.Message
+                };
+            }
+        }
     }
 }

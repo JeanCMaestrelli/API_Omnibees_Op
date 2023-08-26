@@ -10,6 +10,7 @@ namespace APIOminibees.Repository
         public ResponseDtoWithData<PessoaDTO> GetAll(int idHotel);
         public ResponseDTO UpdateLead(int idPessoa);
         public ResponseDTO UpdateIdApiLead(int idPessoa, long idLead);
+        public ResponseDTO UpdateIdApiLeadToNull(int idPessoa);
         public ResponseDTO UpdateParam(int idHotel);
         public ResponseDtoWithData<IntParamDTO> GetMaxParam();
     }

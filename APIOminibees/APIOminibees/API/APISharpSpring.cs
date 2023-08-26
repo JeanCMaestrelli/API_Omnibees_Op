@@ -45,7 +45,7 @@ namespace APIOminibees.API
             var json = JsonConvert.SerializeObject(body).Replace("\\", "").Replace("\"{", "{").Replace("}\"", "}");
             var data = new StringContent(json, Encoding.UTF8, "application/json");
 
-            var result = await client.PostAsync(client.BaseAddress, data);
+            var result = client.PostAsync(client.BaseAddress, data).Result;
             string resultContent = await result.Content.ReadAsStringAsync();
 
             try
@@ -86,7 +86,7 @@ namespace APIOminibees.API
             var json = JsonConvert.SerializeObject(body).Replace("\\", "").Replace("\"{", "{").Replace("}\"", "}");
             var data = new StringContent(json, Encoding.UTF8, "application/json");
 
-            var result = await client.PostAsync(client.BaseAddress, data);
+            var result = client.PostAsync(client.BaseAddress, data).Result;
             
             try
             {
@@ -115,25 +115,25 @@ namespace APIOminibees.API
         {
             _logger.LogInformation(String.Concat("Criar lead. Email:", lead.emailAddress));
 
-            lead.accountID = 0;
-            lead.ownerID = 0;
-            lead.campaignID = 0;
-            lead.leadScore = 0;
-            lead.active = 1;
-            //lead.id = 0;
-            var leadToAdd = JsonConvert.SerializeObject(lead);
-            //Remove ids = null do objeto Json
-            leadToAdd = leadToAdd.Replace("\"id\":null,", "");
-
-            var body = "{\"method\": \"createLeads\",\"params\": {\"objects\": [ " + leadToAdd + "]},\"id\": 0}";
-
-            var json = JsonConvert.SerializeObject(body).Replace("\\", "").Replace("\"{", "{").Replace("}\"", "}");
-            var data = new StringContent(json, Encoding.UTF8, "application/json");
-
-            var result = await client.PostAsync(client.BaseAddress, data);
-
             try
             {
+                lead.accountID = 0;
+                lead.ownerID = 0;
+                lead.campaignID = 0;
+                lead.leadScore = 0;
+                lead.active = 1;
+                //lead.id = 0;
+                var leadToAdd = JsonConvert.SerializeObject(lead);
+                //Remove ids = null do objeto Json
+                leadToAdd = leadToAdd.Replace("\"id\":null,", "");
+
+                var body = "{\"method\": \"createLeads\",\"params\": {\"objects\": [ " + leadToAdd + "]},\"id\": 0}";
+
+                var json = JsonConvert.SerializeObject(body).Replace("\\", "").Replace("\"{", "{").Replace("}\"", "}");
+                var data = new StringContent(json, Encoding.UTF8, "application/json");
+
+                var result = client.PostAsync(client.BaseAddress, data).Result;
+
                 return JsonConvert.DeserializeObject<ResponseApiDTO>(await result.Content.ReadAsStringAsync());
             }
             catch (Exception ex)
@@ -146,18 +146,18 @@ namespace APIOminibees.API
         public async Task<ResponseApiDTO> DeleteLead(string id)
         {
             _logger.LogInformation(String.Concat("Delete lead. Id:", id));
-            var idJson = "\"id\":" + id;
-
-            var body = "{\"method\": \"deleteLeads\",\"params\": {\"objects\": [{" + idJson + "}]},\"id\": 0}";
-
-            var json = JsonConvert.SerializeObject(body).Replace("\\", "").Replace("\"{", "{").Replace("}\"", "}");
-            var data = new StringContent(json, Encoding.UTF8, "application/json");
-
-            var result = await client.PostAsync(client.BaseAddress, data);
-
             
             try
             {
+                var idJson = "\"id\":" + id;
+
+                var body = "{\"method\": \"deleteLeads\",\"params\": {\"objects\": [{" + idJson + "}]},\"id\": 0}";
+
+                var json = JsonConvert.SerializeObject(body).Replace("\\", "").Replace("\"{", "{").Replace("}\"", "}");
+                var data = new StringContent(json, Encoding.UTF8, "application/json");
+
+                var result = client.PostAsync(client.BaseAddress, data).Result;
+            
                 var responseApi = JsonConvert.DeserializeObject<ResponseApiDTO>(await result.Content.ReadAsStringAsync());
                 
                 if (responseApi.error.Count > 0)
@@ -196,7 +196,7 @@ namespace APIOminibees.API
                 var json = JsonConvert.SerializeObject(body).Replace("\\", "").Replace("\"{", "{").Replace("}\"", "}");
                 var data = new StringContent(json, Encoding.UTF8, "application/json");
 
-                var result = await client.PostAsync(client.BaseAddress, data);
+                var result = client.PostAsync(client.BaseAddress, data).Result;
                 var responseApi = JsonConvert.DeserializeObject<ResponseApiDTO>(await result.Content.ReadAsStringAsync());
                 if (responseApi.error.Count > 0)
                 {
@@ -224,7 +224,7 @@ namespace APIOminibees.API
                 var json = JsonConvert.SerializeObject(body).Replace("\\", "").Replace("\"{", "{").Replace("}\"", "}");
                 var data = new StringContent(json, Encoding.UTF8, "application/json");
 
-                var result = await client.PostAsync(client.BaseAddress, data);
+                var result = client.PostAsync(client.BaseAddress, data).Result;
                 string resultContent = await result.Content.ReadAsStringAsync();
 
                 var leadAsJson = JsonConvert.DeserializeObject<ResponseApiDTO>(resultContent);

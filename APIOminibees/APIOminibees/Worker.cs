@@ -13,7 +13,7 @@ using System.Threading.Tasks;
 
 namespace APIOminibees
 {
-    public class Worker : BackgroundService
+    public class Worker
     {
         private readonly ILogger<Worker> _logger;
         private readonly IProcIntOmniebeesRepository _procIntOmniebeesRepository;
@@ -36,7 +36,7 @@ namespace APIOminibees
             _maxApiLeads = Convert.ToInt32(_configuration.GetSection("API").GetSection("MaxApiLeads").Value);
         }
 
-        protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+        public async void Run()
         {
             _logger.LogInformation("Worker iniciou: {time}", DateTimeOffset.Now);
 
@@ -105,16 +105,18 @@ namespace APIOminibees
                 _logger.LogInformation("Leads para atualizar: {count}", leadsToUpdate.Count());
                 foreach (var leadToUpdate in leadsToUpdate)
                 {
-                    _logger.LogInformation("Inicio get lead by email");
                     var lead = await _aPISharpSpring.GetLeadByEmail(leadToUpdate.EMAIL);
                     //var lead = await _aPISharpSpring.GetLeadByEmail("contato@example.invalid");
                     if (lead.result.lead.Count() > 1)
                     {
                         _logger.LogError("Retorno do lead por email tem mais de um registro. ", leadToUpdate.EMAIL);
                     }
+                    else if (lead.result.lead.Count() == 0) {
+                        _logger.LogError("Registro não encontrado na API. ", leadToUpdate.EMAIL);
+                        _intPessoaRepository.UpdateIdApiLeadToNull(leadToUpdate.IDPESSOA);
+                    }
                     else
                     {
-                        _logger.LogInformation("result sem erro");
                         try
                         {
                             var leadDTO = _mapper.Map<PessoaDTO, LeadDTO>(leadToUpdate);
