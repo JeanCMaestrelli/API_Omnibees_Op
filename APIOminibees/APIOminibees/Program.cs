@@ -14,15 +14,14 @@ var config = configuration.Build();
 var services = new ServiceCollection();
 
 Log.Logger = new LoggerConfiguration()
-    .WriteTo.File("C:/Logs_CM-API/log.txt", rollingInterval: RollingInterval.Day)
+    .WriteTo.File("C:/Logs_CM-API/logOportunities.txt", rollingInterval: RollingInterval.Day)
     .MinimumLevel.Information()
     .CreateLogger();
 
 services.AddLogging(configure => configure.AddSerilog());
-services.AddTransient<Worker>();
+services.AddTransient<Service>();
 services.AddSingleton<DapperContext>();
-services.AddSingleton<IProcIntOmniebeesRepository, ProcIntOmniebeesRepository>();
-services.AddSingleton<IIntPessoaRepository, IntPessoaRepository>();
+services.AddSingleton<IIntOportunitiesRepository, IntOportunitiesRepository>();
 services.AddSingleton<IAPISharpSpring, APISharpSpring>();
 services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
 
@@ -32,4 +31,4 @@ services.AddTransient<IConfiguration>(sp => {
 });
 
 services.BuildServiceProvider()
-    .GetService<Worker>()!.Run();
+    .GetService<Service>()!.Run();

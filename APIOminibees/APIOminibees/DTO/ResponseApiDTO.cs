@@ -6,11 +6,26 @@ namespace APIOminibees.DTO
 {
     public class ResponseApiDTO
     {
+        public Oportunity result { get; set; }
+        public IList<Error> error { get; set; }
+        public int id { get; set; }
+        public string callCount { get; set; }
+        public string queryLimit { get; set; }
+    }
+    public class ResponseApiLeadDTO
+    {
         public Lead result { get; set; }
         public IList<Error> error { get; set; }
         public int id { get; set; }
         public string callCount { get; set; }
         public string queryLimit { get; set; }
+    }
+    public class Lead
+    {
+        public IList<LeadDTO> lead { get; set; }
+        public IList<Creates> creates { get; set; }
+        public IList<Deletes> deletes { get; set; }
+        public IList<Updates> updates { get; set; }
     }
 
     public class Error
@@ -35,9 +50,9 @@ namespace APIOminibees.DTO
         public bool success { get; set; }
     }
 
-    public class Lead
+    public class Oportunity
     {
-        public IList<LeadDTO> lead { get; set; }
+        public IList<OportunitiesDTO> Oportunities { get; set; }
         public IList<Creates> creates { get; set; }
         public IList<Deletes> deletes { get; set; }
         public IList<Updates> updates { get; set; }

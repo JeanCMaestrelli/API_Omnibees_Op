@@ -26,12 +26,18 @@ namespace APIOminibees.DTO
         public string state { get; set; }
         //public string zipCode { get; set; }
         public string phoneNumber { get; set; }
-        public string nacionalidade__lead__6335df86d9fe1 { get; set; }
-        public string naturalidade__lead__6335e016d2c94 { get; set; }
-        public string origem_da_reserva_lead_632cbdd551904 { get; set; }
-        public string n_mero_da_reservalead_6320cd2d0459f { get; set; }
-        public string data_de_nascimento_lead_63160637b0584 { get; set; }
-        public string sexo_lead_631605f805eb1 { get; set; }  
+        public string nacionalidade__lead__6335df86d9fe1 { get; set; }//
+        public string naturalidade__lead__6335e016d2c94 { get; set; }//naturalidade__lead__6501fc07ef129
+        public string origem_da_reserva__lead__632cbdd551904 { get; set; }
+        public string n__mero_da_reserva__lead__6320cd2d0459f { get; set; }
+        public string data_de_nascimento__lead__63160637b0584 { get; set; }
+        public string sexo__lead__631605f805eb1 { get; set; }
+        public string destino__lead___1__632e016e4ad64 { get; set; }
+        public string destino_6320c8baee4b7 { get; set; }
+        public string check_in__lead__631f702c61d89 { get; set; }
+        public string check_out__lead__631f6e8b57430 { get; set; }
+
+
         //public int idPessoa { get; set; }
 
     }

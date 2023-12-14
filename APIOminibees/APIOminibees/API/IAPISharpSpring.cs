@@ -8,11 +8,11 @@ namespace APIOminibees.API
 {
     public interface IAPISharpSpring
     {
-        public Task GetLeads();
-        public Task<ResponseApiDTO> CreateLead(List<LeadDTO> leads);
-        public Task<ResponseApiDTO> CreateLead(LeadDTO lead);
-        public Task<ResponseApiDTO> DeleteLead(string id);
-        public Task<ResponseApiDTO> UpdateLead(LeadDTO lead);
-        public Task<ResponseApiDTO> GetLeadByEmail(string emailAddress);
+        public Task GetOportunities();
+        public Task<ResponseApiDTO> createOpportunities(OportunitiesDTO opt);
+        public Task<ResponseApiDTO> DeleteOpportunities(string id);
+        public Task<ResponseApiDTO> UpdateOpportunities(OportunitiesDTO opt);
+        public Task<ResponseApiDTO> GetOpportunitiesById(string id);
+        public Task<ResponseApiLeadDTO> GetLeadByID(string id);
     }
 }
